@@ -31,29 +31,20 @@ contract Calculator {
         emit Addition(a_, b_, result_);
     }
 
-    function subtract(
-        uint256 a_,
-        uint256 b_
-    ) external returns (uint256 result_) {
+    function subtract(uint256 a_, uint256 b_) external returns (uint256 result_) {
         require(b_ <= a_, "Subtraction would result in negative value");
         result_ = a_ - b_;
         result = result_;
         emit Subtraction(a_, b_, result_);
     }
 
-    function multiply(
-        uint256 a_,
-        uint256 b_
-    ) external returns (uint256 result_) {
+    function multiply(uint256 a_, uint256 b_) external returns (uint256 result_) {
         result_ = a_ * b_;
         result = result_;
         emit Multiplication(a_, b_, result_);
     }
 
-    function divide(
-        uint256 a_,
-        uint256 b_
-    ) external onlyAdmin returns (uint256 result_) {
+    function divide(uint256 a_, uint256 b_) external onlyAdmin returns (uint256 result_) {
         if (b_ == 0) return 0;
         result_ = a_ / b_;
         result = result_;
