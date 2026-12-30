@@ -1,66 +1,53 @@
-## Foundry
+# CalculatorFoundry
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A simple calculator smart contract written in Solidity and tested with [Foundry](https://book.getfoundry.sh/).
 
-Foundry consists of:
+## Contract
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+[`src/Calculator.sol`](src/Calculator.sol) stores the last computed value in `result` and an `admin` address, both set in the constructor (`initialValue_`, `admin_`). The admin cannot be the zero address.
 
-## Documentation
+| Function | Access | Behavior |
+| --- | --- | --- |
+| `add(a_, b_)` | Anyone | Returns `a_ + b_`. Reverts on overflow. |
+| `subtract(a_, b_)` | Anyone | Returns `a_ - b_`. Reverts if `b_ > a_`. |
+| `multiply(a_, b_)` | Anyone | Returns `a_ * b_`. Reverts on overflow. |
+| `divide(a_, b_)` | Admin only | Returns `a_ / b_` (integer division). |
 
-https://book.getfoundry.sh/
+Each operation updates `result` and emits an event: `Addition`, `Subtraction`, `Multiplication` or `Division`.
 
-## Usage
+Dividing by zero does **not** revert: `divide` returns `0`, leaves `result` unchanged and emits no event.
 
-### Build
+## Getting started
 
-```shell
-$ forge build
-```
-
-### Test
+Requires [Foundry](https://book.getfoundry.sh/getting-started/installation). Clone with submodules to get `forge-std`:
 
 ```shell
-$ forge test
+git clone --recurse-submodules https://github.com/battistafranco/CalculatorFoundry.git
+cd CalculatorFoundry
+forge build
 ```
 
-### Format
+## Tests
+
+[`test/Calculator.t.sol`](test/Calculator.t.sol) contains unit tests for each operation, revert and access control cases, and a fuzz test for `divide` (256 runs).
 
 ```shell
-$ forge fmt
+forge test
+forge coverage
 ```
 
-### Gas Snapshots
+## Deploy
 
 ```shell
-$ forge snapshot
+forge create src/Calculator.sol:Calculator \
+  --rpc-url <your_rpc_url> \
+  --interactive \
+  --broadcast \
+  --constructor-args <initial_value> <admin_address>
 ```
 
-### Anvil
+`--interactive` prompts for the private key, so it does not end up in your shell history.
 
-```shell
-$ anvil
-```
+## License
 
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+MIT, as declared by the SPDX identifier in the source files.
